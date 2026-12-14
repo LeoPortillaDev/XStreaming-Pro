@@ -1290,15 +1290,22 @@ export function NativeStreamScreenBase({
   );
 
   const applyRemoteAudioGain = React.useCallback((gain?: number) => {
-    const nextGain =
+    const userGain =
       typeof gain === 'number' && Number.isFinite(gain)
         ? Math.max(0, Math.min(10, gain))
         : audioGainRef.current;
+    const effectiveGain = isAdPlayingRef.current ? 0 : userGain;
     const audioTracks = remoteStream.current?.getAudioTracks?.() ?? [];
     audioTracks.forEach((track: any) => {
-      track?._setVolume?.(nextGain);
+      track?._setVolume?.(effectiveGain);
     });
   }, []);
+
+  React.useEffect(() => {
+    // Keep the user's selected volume intact. Only apply a temporary zero gain
+    // while the Xbox server reports an ad; restore the selected gain on return.
+    applyRemoteAudioGain(audioGainRef.current);
+  }, [isAdPlaying, applyRemoteAudioGain, remote]);
 
   const handleAudioGainChange = React.useCallback(
     (value: number) => {
