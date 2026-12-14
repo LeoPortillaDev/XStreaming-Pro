@@ -2168,9 +2168,13 @@ export function NativeStreamScreenBase({
         }
         remoteStream.current.addTrack(track, remoteStream.current);
         if (track?.kind === 'audio') {
-          // A track may arrive after the ad state has already changed.
+          // Match the current server-confirmed ad state for tracks added later.
           const effectiveGain = isAdPlayingRef.current ? 0 : audioGainRef.current;
           track?._setVolume?.(effectiveGain);
+        }
+        if (track?.kind === 'video' && adContextActiveRef.current) {
+          // An ad context can arrive before the video track is attached.
+          setIsAdPlaying(true);
         }
       });
 
