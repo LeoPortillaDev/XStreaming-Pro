@@ -78,7 +78,7 @@ android {
 
     compileSdkVersion rootProject.ext.compileSdkVersion
 
-    namespace "com.xstreamingplus"
+    namespace "com.xstreaming"
     sourceSets {
         main {
             jniLibs.srcDirs += ["$buildDir/generated/sdlJniLibs", "$buildDir/generated/nanoJniLibs"]
