@@ -1,5 +1,5 @@
 import React from 'react';
-import {StyleSheet, View, useWindowDimensions} from 'react-native';
+import {StyleSheet, View} from 'react-native';
 import WebView from 'react-native-webview';
 
 const LOADING_HTML = `<!DOCTYPE html>
@@ -95,8 +95,7 @@ streak.style.top=top+'%';streak.style.width=width+'px';streak.style.animationDur
 </script>
 </body></html>`;
 
-export default function AdLoadingOverlay() {
-  const {width,height}=useWindowDimensions();
+export default function AdLoadingOverlay(_props: {status?: string}) {
   return (
     <View style={styles.overlay} pointerEvents="none">
       <WebView
