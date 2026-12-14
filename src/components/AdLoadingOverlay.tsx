@@ -10,10 +10,6 @@ import {
 import Svg, {
   Circle,
   Defs,
-  FeGaussianBlur,
-  FeMerge,
-  FeMergeNode,
-  Filter,
   G,
   LinearGradient,
   Path,
