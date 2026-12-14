@@ -500,21 +500,14 @@ function StreamScreen({ navigation, route }: any) {
   ]);
 
   React.useEffect(() => {
-    let layoutTimer: any = null;
-    const lockTimer = setTimeout(() => {
-      Orientation.lockToLandscape();
-
-      layoutTimer = setTimeout(() => {
-        const { height: dHeight } = Dimensions.get('window');
-        setModalMaxHeight(dHeight - 50);
-      }, 100);
-    }, 500);
+    Orientation.lockToLandscape();
+    const layoutTimer = setTimeout(() => {
+      const { height: dHeight } = Dimensions.get('window');
+      setModalMaxHeight(dHeight - 50);
+    }, 100);
 
     return () => {
-      clearTimeout(lockTimer);
-      if (layoutTimer) {
-        clearTimeout(layoutTimer);
-      }
+      clearTimeout(layoutTimer);
       Orientation.unlockAllOrientations();
     };
   }, [route.params?.sessionId, route.params?.streamType]);
