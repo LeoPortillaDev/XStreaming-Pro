@@ -2,7 +2,7 @@ import axios from 'axios';
 import semver from 'semver';
 import pkg from '../../package.json';
 
-const CHECK_URL = 'https://api.github.com/repos/Geocld/XStreaming/releases';
+const CHECK_URL = 'https://api.github.com/repos/LeoPortillaDev/XStreaming-Pro/releases';
 const APK_ASSET_PATTERN = /\.apk$/i;
 const PROD_ASSET_PATTERN = /(prod|release)/i;
 
