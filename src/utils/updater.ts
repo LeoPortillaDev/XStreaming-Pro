@@ -22,12 +22,21 @@ const updater = () => {
       .get(CHECK_URL)
       .then(res => {
         if (res.status === 200) {
-          const releases = res.data;
-          if (releases.length > 0) {
-            const latest = releases[0];
-            let latestVer = semver.valid(semver.coerce(latest.tag_name));
-            const updateText = formatMdString(latest.body);
-            const assets = Array.isArray(latest.assets) ? latest.assets : [];
+          const releases = Array.isArray(res.data) ? res.data : [];
+          const latest = releases
+            .filter((release: any) => !release?.draft)
+            .map((release: any) => ({
+              release,
+              version: semver.valid(semver.coerce(release?.tag_name)),
+            }))
+            .filter((item: any) => item.version)
+            .sort((a: any, b: any) => semver.rcompare(a.version, b.version))[0];
+
+          if (latest) {
+            const latestRelease = latest.release;
+            const latestVer = latest.version;
+            const updateText = formatMdString(latestRelease.body || '');
+            const assets = Array.isArray(latestRelease.assets) ? latestRelease.assets : [];
             const apkAsset =
               assets.find(
                 (asset: any) =>
@@ -43,8 +52,8 @@ const updater = () => {
                 latestVer,
                 version,
                 updateText,
-                url: latest.html_url,
-                pageUrl: latest.html_url,
+                url: latestRelease.html_url,
+                pageUrl: latestRelease.html_url,
                 apkUrl: apkAsset?.browser_download_url || '',
                 apkName: apkAsset?.name || '',
               });
