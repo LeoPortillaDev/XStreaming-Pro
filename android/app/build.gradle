@@ -176,11 +176,21 @@ def nanoRustTargetMap = [
 ]
 
 def nanoRustHostTag = { ndkDir ->
-    def armTag = file("${ndkDir}/toolchains/llvm/prebuilt/darwin-arm64")
-    if (armTag.exists()) {
-        return "darwin-arm64"
+    def hostCandidates = []
+    if (System.getProperty("os.name").toLowerCase().contains("linux")) {
+        hostCandidates = ["linux-x86_64"]
+    } else if (System.getProperty("os.name").toLowerCase().contains("mac")) {
+        hostCandidates = ["darwin-arm64", "darwin-x86_64"]
+    } else if (System.getProperty("os.name").toLowerCase().contains("windows")) {
+        hostCandidates = ["windows-x86_64"]
     }
-    return "darwin-x86_64"
+    def match = hostCandidates.find { tag ->
+        file("${ndkDir}/toolchains/llvm/prebuilt/${tag}").exists()
+    }
+    if (match == null) {
+        throw new GradleException("Unsupported Android NDK host platform: ${System.getProperty('os.name')}")
+    }
+    return match
 }
 
 def nanoRustClangPrefix = { triple ->
