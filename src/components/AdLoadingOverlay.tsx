@@ -156,8 +156,8 @@ export default function AdLoadingOverlay({status}: {status?: string}) {
   },[shipMotion,pulse]);
 
   if(width <= height) return null;
-  const stageWidth = Math.min(width - 40, 1050);
-  const stageHeight = Math.min(height * 0.55, 390);
+  const stageWidth = Math.min(width - 24, 1120);
+  const stageHeight = Math.min(height * 0.66, 470);
   const ty = shipMotion.interpolate({inputRange:[0,1],outputRange:[-4,4]});
   const tx = shipMotion.interpolate({inputRange:[0,1],outputRange:[-2,3]});
   const glowOpacity = pulse.interpolate({inputRange:[0,1],outputRange:[0.4,0.95]});
@@ -172,24 +172,24 @@ export default function AdLoadingOverlay({status}: {status?: string}) {
           <ShipIllustration/>
         </AnimatedView>
       </View>
-      <Text style={styles.heading}>CONECTANDO AO XBOX</Text>
+      <Text style={styles.heading}>Aguarde</Text>
       <View style={styles.statusWrap}>
         <View style={styles.statusDot} />
-        <Text style={styles.statusText}>{getStatusLabel(status)}</Text>
+        <Text style={styles.statusText}>{getStatusLabel(status)}...</Text>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  overlay:{...StyleSheet.absoluteFillObject,zIndex:999,elevation:999,backgroundColor:'#050A07',alignItems:'center',justifyContent:'center',overflow:'hidden',paddingHorizontal:12},
+  overlay:{...StyleSheet.absoluteFillObject,zIndex:999,elevation:999,backgroundColor:'#0e1412',alignItems:'center',justifyContent:'center',overflow:'hidden',paddingHorizontal:12},
   stage:{position:'relative',alignItems:'center',justifyContent:'center',overflow:'hidden'},
   lines:{...StyleSheet.absoluteFillObject,overflow:'hidden'},
   speedLine:{position:'absolute',left:0,height:2,borderRadius:999,backgroundColor:'#2BEA82'},
   glow:{position:'absolute',left:'3%',right:'3%',top:'50%',height:8,borderRadius:20,backgroundColor:'#24FF77',shadowColor:'#24FF77',shadowOpacity:1,shadowRadius:28,elevation:12},
   ship:{width:'100%',height:'100%',alignItems:'center',justifyContent:'center',zIndex:2},
-  heading:{color:'#70F000',fontSize:22,fontWeight:'800',letterSpacing:1.8,marginTop:0,marginBottom:22,textAlign:'center'},
-  statusWrap:{flexDirection:'row',alignItems:'center',justifyContent:'center',marginTop:24,paddingHorizontal:20},
+  heading:{color:'#FFFFFF',fontSize:30,fontWeight:'700',letterSpacing:0,marginTop:0,marginBottom:4,textAlign:'center'},
+  statusWrap:{flexDirection:'row',alignItems:'center',justifyContent:'center',marginTop:8,paddingHorizontal:20},
   statusDot:{width:9,height:9,borderRadius:5,backgroundColor:'#70F000',marginRight:10,shadowColor:'#70F000',shadowOpacity:0.9,shadowRadius:8,elevation:5},
-  statusText:{color:'#F4F7F2',fontSize:19,fontWeight:'700',letterSpacing:0.4},
+  statusText:{color:'#A8B8B2',fontSize:20,fontWeight:'400',letterSpacing:0.4},
 });
