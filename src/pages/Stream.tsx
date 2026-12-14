@@ -1250,8 +1250,26 @@ function StreamScreen({ navigation, route }: any) {
     isAdPlayingRef.current = false;
     setIsAdPlaying(false);
     setShowAdLoading(false);
-    startSessionPlaytimeTracking();
-  }, [startSessionPlaytimeTracking]);
+    if (adSafetyTimerRef.current) {
+      clearTimeout(adSafetyTimerRef.current);
+      adSafetyTimerRef.current = null;
+    }
+    if (!sessionStartTimeRef.current) {
+      sessionStartTimeRef.current = Date.now();
+      saveActiveStreamStartTime(
+        route.params?.streamType,
+        route.params?.sessionId,
+        sessionStartTimeRef.current,
+        sessionLimitSecondsRef.current,
+      );
+    }
+    if (route.params?.streamType === 'cloud' && !lastCloudMeterCommitRef.current) {
+      lastCloudMeterCommitRef.current = Date.now();
+    }
+  }, [
+    route.params?.sessionId,
+    route.params?.streamType,
+  ]);
 
   React.useEffect(() => {
     const emitter = new NativeEventEmitter();
@@ -1269,6 +1287,8 @@ function StreamScreen({ navigation, route }: any) {
           isAdPlayingRef.current = true;
           setIsAdPlaying(true);
           setShowAdLoading(true);
+          sessionStartTimeRef.current = 0;
+          lastCloudMeterCommitRef.current = 0;
           if (webviewAdTimerRef.current) {
             clearTimeout(webviewAdTimerRef.current);
           }
@@ -1294,6 +1314,8 @@ function StreamScreen({ navigation, route }: any) {
           isAdPlayingRef.current = true;
           setIsAdPlaying(true);
           setShowAdLoading(true);
+          sessionStartTimeRef.current = 0;
+          lastCloudMeterCommitRef.current = 0;
           if (webviewAdTimerRef.current) {
             clearTimeout(webviewAdTimerRef.current);
           }
