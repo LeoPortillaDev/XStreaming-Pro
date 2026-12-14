@@ -1146,6 +1146,10 @@ function StreamScreen({ navigation, route }: any) {
 
   const uri = 'file:///android_asset/stream/index.html';
 
+  React.useEffect(() => {
+    postData2Webview('xstreamingAdPresentation', { active: showAdLoading });
+  }, [showAdLoading]);
+
   const handlePowerOff = async () => {
     const webApi = new WebApi(webToken);
     const powerOffRes = await webApi.powerOff(route.params?.sessionId);
@@ -2553,6 +2557,19 @@ function StreamScreen({ navigation, route }: any) {
         />
       )}
 
+      {showAdLoading && !isInPictureInPicture && (
+        <View style={styles.adLoadingOverlay} pointerEvents="none">
+          <View style={styles.adLoadingCard}>
+            <View style={styles.adLoadingSpinner} />
+            <Text style={styles.adLoadingTitle}>Preparando seu jogo</Text>
+            <Text style={styles.adLoadingSubtitle}>
+              Sua transmissão será retomada automaticamente.
+            </Text>
+            <Text style={styles.adLoadingBrand}>XSTREAMING PLUS</Text>
+          </View>
+        </View>
+      )}
+
       <View style={{ flex: 1 }} renderToHardwareTextureAndroid={true}>
         <WebView
           ref={instance => {
@@ -2600,6 +2617,55 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingTop: 10,
+  },
+  adLoadingOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: 80,
+    elevation: 80,
+    backgroundColor: '#07090D',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 28,
+  },
+  adLoadingCard: {
+    width: '100%',
+    maxWidth: 520,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 36,
+    paddingHorizontal: 28,
+    borderRadius: 18,
+    backgroundColor: '#10151D',
+    borderWidth: 1,
+    borderColor: '#263342',
+  },
+  adLoadingSpinner: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    borderWidth: 4,
+    borderColor: '#273747',
+    borderTopColor: '#16A34A',
+    marginBottom: 24,
+  },
+  adLoadingTitle: {
+    color: '#FFFFFF',
+    fontSize: 23,
+    fontWeight: '700',
+    textAlign: 'center',
+  },
+  adLoadingSubtitle: {
+    color: '#AAB5C2',
+    fontSize: 14,
+    marginTop: 10,
+    textAlign: 'center',
+  },
+  adLoadingBrand: {
+    color: '#38BDF8',
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 2,
+    marginTop: 28,
   },
   quickMenu: {
     position: 'absolute',
