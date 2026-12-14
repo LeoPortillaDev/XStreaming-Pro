@@ -2168,7 +2168,9 @@ export function NativeStreamScreenBase({
         }
         remoteStream.current.addTrack(track, remoteStream.current);
         if (track?.kind === 'audio') {
-          track?._setVolume?.(audioGainRef.current);
+          // A track may arrive after the ad state has already changed.
+          const effectiveGain = isAdPlayingRef.current ? 0 : audioGainRef.current;
+          track?._setVolume?.(effectiveGain);
         }
       });
 
