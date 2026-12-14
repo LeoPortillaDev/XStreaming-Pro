@@ -19,6 +19,7 @@ import { IconButton } from 'react-native-paper';
 import { RTCView, MediaStream, RTCRtpReceiver } from 'react-native-webrtc';
 import Orientation from 'react-native-orientation-locker';
 import Spinner from '../components/Spinner';
+import AdLoadingOverlay from '../components/AdLoadingOverlay';
 import {
   applyScreenOrientation,
   getCurrentScreenOrientation,
@@ -4288,16 +4289,7 @@ export function NativeStreamScreenBase({
       {renderStreamPlayer(styles.playerContainer, styles.player)}
 
       {isAdPlaying && !isInPictureInPicture && (
-        <View style={styles.adLoadingOverlay} pointerEvents="none">
-          <View style={styles.adLoadingCard}>
-            <View style={styles.adLoadingSpinner} />
-            <Text style={styles.adLoadingTitle}>Preparando seu jogo</Text>
-            <Text style={styles.adLoadingSubtitle}>
-              Sua transmissão será retomada automaticamente.
-            </Text>
-            <Text style={styles.adLoadingBrand}>XSTREAMING PLUS</Text>
-          </View>
-        </View>
+        <AdLoadingOverlay />
       )}
 
       {renderPerformancePanel()}
@@ -4349,55 +4341,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: 'black',
-  },
-  adLoadingOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    zIndex: 80,
-    elevation: 80,
-    backgroundColor: '#07090D',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 28,
-  },
-  adLoadingCard: {
-    width: '100%',
-    maxWidth: 520,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 36,
-    paddingHorizontal: 28,
-    borderRadius: 18,
-    backgroundColor: '#10151D',
-    borderWidth: 1,
-    borderColor: '#263342',
-  },
-  adLoadingSpinner: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    borderWidth: 4,
-    borderColor: '#273747',
-    borderTopColor: '#16A34A',
-    marginBottom: 24,
-  },
-  adLoadingTitle: {
-    color: '#FFFFFF',
-    fontSize: 23,
-    fontWeight: '700',
-    textAlign: 'center',
-  },
-  adLoadingSubtitle: {
-    color: '#AAB5C2',
-    fontSize: 14,
-    marginTop: 10,
-    textAlign: 'center',
-  },
-  adLoadingBrand: {
-    color: '#38BDF8',
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 2,
-    marginTop: 28,
   },
   loadingPosterContainer: {
     ...StyleSheet.absoluteFillObject,
