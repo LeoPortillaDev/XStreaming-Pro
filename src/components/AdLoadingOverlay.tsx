@@ -19,43 +19,44 @@ const SPEED_LINES = Array.from({length: 22}, (_, i) => ({
 
 function ShipIllustration() {
   return (
-    <Svg width="100%" height="100%" viewBox="0 0 720 300" preserveAspectRatio="xMidYMid meet">
+    <Svg width="100%" height="100%" viewBox="0 0 880 330" preserveAspectRatio="xMidYMid meet">
       <Defs>
         <LinearGradient id="wingGreen" x1="0%" y1="0%" x2="100%" y2="100%">
-          <Stop offset="0%" stopColor="#9BFF32" />
-          <Stop offset="100%" stopColor="#159A24" />
+          <Stop offset="0%" stopColor="#B7FF38" />
+          <Stop offset="55%" stopColor="#42D91B" />
+          <Stop offset="100%" stopColor="#087A24" />
         </LinearGradient>
-        <LinearGradient id="fuselage" x1="0%" y1="0%" x2="0%" y2="100%">
-          <Stop offset="0%" stopColor="#A7FF42" />
-          <Stop offset="42%" stopColor="#54E51A" />
-          <Stop offset="100%" stopColor="#087A21" />
+        <LinearGradient id="bodyGreen" x1="0%" y1="0%" x2="0%" y2="100%">
+          <Stop offset="0%" stopColor="#D1FF70" />
+          <Stop offset="35%" stopColor="#75F51D" />
+          <Stop offset="100%" stopColor="#087D27" />
         </LinearGradient>
-        <LinearGradient id="trail" x1="0%" y1="0%" x2="100%" y2="0%">
-          <Stop offset="0%" stopColor="#00DFA0" stopOpacity="0" />
-          <Stop offset="72%" stopColor="#00F58B" stopOpacity="0.55" />
-          <Stop offset="100%" stopColor="#D8FF9A" stopOpacity="1" />
+        <LinearGradient id="engineTrail" x1="0%" y1="0%" x2="100%" y2="0%">
+          <Stop offset="0%" stopColor="#00DFA7" stopOpacity="0" />
+          <Stop offset="75%" stopColor="#00F5A0" stopOpacity="0.62" />
+          <Stop offset="100%" stopColor="#B9FFCB" stopOpacity="1" />
         </LinearGradient>
       </Defs>
-      {/* Long propulsion streaks behind the whole aircraft */}
-      <Path d="M0 143 L340 143 L430 148 L430 155 L0 155 Z" fill="url(#trail)" />
-      <Path d="M0 126 L355 126 L438 145 L0 135 Z" fill="url(#trail)" opacity="0.55" />
-      <Path d="M0 174 L355 174 L438 158 L0 165 Z" fill="url(#trail)" opacity="0.45" />
-      <Ellipse cx="435" cy="151" rx="21" ry="34" fill="#40FF46" opacity="0.25" />
-      <Ellipse cx="438" cy="151" rx="9" ry="21" fill="#E3FFB9" />
-      {/* Tail fins and broad swept wings: keep every part inside the viewBox */}
-      <G stroke="#9AFF3C" strokeWidth="3" strokeLinejoin="round">
-        <Polygon points="444,133 350,14 405,14 500,132" fill="url(#wingGreen)" />
-        <Polygon points="444,168 350,286 405,286 500,169" fill="url(#wingGreen)" />
-        <Polygon points="478,132 528,70 565,70 531,137" fill="#159D24" />
-        <Polygon points="478,169 528,232 565,232 531,164" fill="#159D24" />
-        <Path d="M430 132 L465 112 L493 112 L477 137" fill="#49D91D" />
-        <Path d="M430 170 L465 190 L493 190 L477 165" fill="#168C24" />
-        <Path d="M428 132 C490 118 586 119 657 143 L704 151 L657 160 C586 183 490 184 428 170 Z" fill="url(#fuselage)" />
-        <Path d="M470 137 C535 132 601 133 649 145 L672 151 L649 157 C601 169 535 170 470 165 Z" fill="#102817" stroke="#B6FF69" strokeWidth="3" />
-        <Path d="M657 143 L704 151 L657 160 L670 151 Z" fill="#C1FF6B" />
+      <Path d="M0 155 L390 155 L475 162 L475 169 L0 169 Z" fill="url(#engineTrail)" />
+      <Path d="M35 105 L390 145 L475 158 L35 119 Z" fill="url(#engineTrail)" opacity="0.48" />
+      <Path d="M35 222 L390 181 L475 169 L35 207 Z" fill="url(#engineTrail)" opacity="0.48" />
+      <Ellipse cx="478" cy="165" rx="35" ry="47" fill="#27FF72" opacity="0.22" />
+      <Ellipse cx="478" cy="165" rx="13" ry="31" fill="#D7FFB0" />
+      <G stroke="#A9FF42" strokeWidth="3" strokeLinejoin="round">
+        <Polygon points="465,146 350,10 405,10 526,145" fill="url(#wingGreen)" />
+        <Polygon points="465,184 350,320 405,320 526,185" fill="url(#wingGreen)" />
+        <Polygon points="486,145 550,75 593,75 544,153" fill="#39C91D" />
+        <Polygon points="486,184 550,255 593,255 544,177" fill="#168C29" />
+        <Polygon points="505,145 559,118 610,126 548,158" fill="#72E927" />
+        <Polygon points="505,184 559,211 610,203 548,171" fill="#168B28" />
+        <Path d="M455 145 C520 126 650 127 765 151 L850 165 L765 179 C650 203 520 204 455 185 Z" fill="url(#bodyGreen)" />
+        <Path d="M535 147 C610 137 713 139 790 157 L820 165 L790 173 C713 191 610 193 535 183 Z" fill="#071C17" stroke="#B8FF70" strokeWidth="3" />
+        <Path d="M850 165 L765 151 L790 165 L765 179 Z" fill="#D4FF83" />
+        <Path d="M585 143 L730 143" stroke="#D4FF8C" strokeWidth="3" opacity="0.9" />
+        <Path d="M585 187 L730 187" stroke="#0A7427" strokeWidth="3" opacity="0.9" />
       </G>
-      <Path d="M493 139 L635 139" stroke="#C8FF8D" strokeWidth="3" opacity="0.8" />
-      <Circle cx="580" cy="151" r="5" fill="#C8FF8D" />
+      <Circle cx="670" cy="165" r="5" fill="#D8FF9C" />
+      <Circle cx="477" cy="165" r="8" fill="#F2FFD6" />
     </Svg>
   );
 }
