@@ -20,7 +20,6 @@ import com.facebook.react.bridge.ReactContext;
 import com.facebook.react.ReactActivityDelegate;
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint;
 import com.facebook.react.defaults.DefaultReactActivityDelegate;
-import org.devio.rn.splashscreen.SplashScreen;
 import com.facebook.react.modules.core.DeviceEventManagerModule;
 
 import android.hardware.input.InputManager;
@@ -1069,7 +1068,6 @@ public class MainActivity extends ReactActivity implements UsbDriverService.UsbD
    */
   @Override
   protected ReactActivityDelegate createReactActivityDelegate() {
-    SplashScreen.show(this);
     return new DefaultReactActivityDelegate(
         this,
         getMainComponentName(),
