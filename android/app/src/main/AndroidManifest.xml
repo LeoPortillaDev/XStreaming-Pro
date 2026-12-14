@@ -28,7 +28,6 @@
     <application
       android:name=".MainApplication"
       android:label="@string/app_name"
-      android:banner="@drawable/xcloud_launcher"
       android:icon="@drawable/xcloud_launcher"
       android:logo="@drawable/xcloud_launcher"
       android:roundIcon="@drawable/xcloud_launcher"
