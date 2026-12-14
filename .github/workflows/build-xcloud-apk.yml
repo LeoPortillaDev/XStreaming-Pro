@@ -1,4 +1,5 @@
 name: Build Xcloud APK
+# CI uses Corepack-managed Yarn 4.
 
 on:
   push:
