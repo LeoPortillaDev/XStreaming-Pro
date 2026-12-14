@@ -7,7 +7,7 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
-import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, Polygon, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, Polygon, Rect, Stop } from 'react-native-svg';
 
 const AnimatedView = Animated.View;
 const SPEED_LINES = Array.from({length: 22}, (_, i) => ({
@@ -19,44 +19,96 @@ const SPEED_LINES = Array.from({length: 22}, (_, i) => ({
 
 function ShipIllustration() {
   return (
-    <Svg width="100%" height="100%" viewBox="0 0 880 330" preserveAspectRatio="xMidYMid meet">
+    <Svg width="100%" height="100%" viewBox="0 0 1100 460" preserveAspectRatio="xMidYMid meet">
       <Defs>
-        <LinearGradient id="wingGreen" x1="0%" y1="0%" x2="100%" y2="100%">
-          <Stop offset="0%" stopColor="#B7FF38" />
-          <Stop offset="55%" stopColor="#42D91B" />
-          <Stop offset="100%" stopColor="#087A24" />
+        <LinearGradient id="mainThrusterGrad" x1="100%" y1="50%" x2="0%" y2="50%">
+          <Stop offset="0%" stopColor="#b4ff66" stopOpacity="0.98" />
+          <Stop offset="14%" stopColor="#72ef1a" stopOpacity="0.82" />
+          <Stop offset="48%" stopColor="#48b824" stopOpacity="0.34" />
+          <Stop offset="100%" stopColor="#193824" stopOpacity="0" />
         </LinearGradient>
-        <LinearGradient id="bodyGreen" x1="0%" y1="0%" x2="0%" y2="100%">
-          <Stop offset="0%" stopColor="#D1FF70" />
-          <Stop offset="35%" stopColor="#75F51D" />
-          <Stop offset="100%" stopColor="#087D27" />
+        <LinearGradient id="wideThrusterGrad" x1="100%" y1="50%" x2="0%" y2="50%">
+          <Stop offset="0%" stopColor="#72ef1a" stopOpacity="0.45" />
+          <Stop offset="35%" stopColor="#3fa328" stopOpacity="0.16" />
+          <Stop offset="100%" stopColor="#14291f" stopOpacity="0" />
         </LinearGradient>
-        <LinearGradient id="engineTrail" x1="0%" y1="0%" x2="100%" y2="0%">
-          <Stop offset="0%" stopColor="#00DFA7" stopOpacity="0" />
-          <Stop offset="75%" stopColor="#00F5A0" stopOpacity="0.62" />
-          <Stop offset="100%" stopColor="#B9FFCB" stopOpacity="1" />
+        <LinearGradient id="wingTrailGrad" x1="100%" y1="50%" x2="0%" y2="50%">
+          <Stop offset="0%" stopColor="#72ef1a" stopOpacity="0.52" />
+          <Stop offset="35%" stopColor="#4ab52a" stopOpacity="0.22" />
+          <Stop offset="100%" stopColor="#152b21" stopOpacity="0" />
+        </LinearGradient>
+        <LinearGradient id="neonTopGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <Stop offset="0%" stopColor="#84f728" />
+          <Stop offset="60%" stopColor="#6ce217" />
+          <Stop offset="100%" stopColor="#58c710" />
+        </LinearGradient>
+        <LinearGradient id="darkHullGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <Stop offset="0%" stopColor="#1c382e" />
+          <Stop offset="55%" stopColor="#13251f" />
+          <Stop offset="100%" stopColor="#0e1c17" />
+        </LinearGradient>
+        <LinearGradient id="bottomWingGrad" x1="20%" y1="0%" x2="80%" y2="100%">
+          <Stop offset="0%" stopColor="#224538" />
+          <Stop offset="55%" stopColor="#142821" />
+          <Stop offset="100%" stopColor="#0f1e19" />
         </LinearGradient>
       </Defs>
-      <Path d="M0 155 L390 155 L475 162 L475 169 L0 169 Z" fill="url(#engineTrail)" />
-      <Path d="M35 105 L390 145 L475 158 L35 119 Z" fill="url(#engineTrail)" opacity="0.48" />
-      <Path d="M35 222 L390 181 L475 169 L35 207 Z" fill="url(#engineTrail)" opacity="0.48" />
-      <Ellipse cx="478" cy="165" rx="35" ry="47" fill="#27FF72" opacity="0.22" />
-      <Ellipse cx="478" cy="165" rx="13" ry="31" fill="#D7FFB0" />
-      <G stroke="#A9FF42" strokeWidth="3" strokeLinejoin="round">
-        <Polygon points="465,146 350,10 405,10 526,145" fill="url(#wingGreen)" />
-        <Polygon points="465,184 350,320 405,320 526,185" fill="url(#wingGreen)" />
-        <Polygon points="486,145 550,75 593,75 544,153" fill="#39C91D" />
-        <Polygon points="486,184 550,255 593,255 544,177" fill="#168C29" />
-        <Polygon points="505,145 559,118 610,126 548,158" fill="#72E927" />
-        <Polygon points="505,184 559,211 610,203 548,171" fill="#168B28" />
-        <Path d="M455 145 C520 126 650 127 765 151 L850 165 L765 179 C650 203 520 204 455 185 Z" fill="url(#bodyGreen)" />
-        <Path d="M535 147 C610 137 713 139 790 157 L820 165 L790 173 C713 191 610 193 535 183 Z" fill="#071C17" stroke="#B8FF70" strokeWidth="3" />
-        <Path d="M850 165 L765 151 L790 165 L765 179 Z" fill="#D4FF83" />
-        <Path d="M585 143 L730 143" stroke="#D4FF8C" strokeWidth="3" opacity="0.9" />
-        <Path d="M585 187 L730 187" stroke="#0A7427" strokeWidth="3" opacity="0.9" />
+      <G>
+        <Rect x="-240" y="72" width="665" height="6" rx="3" fill="url(#wingTrailGrad)" opacity="0.58" />
+        <Rect x="-180" y="112" width="680" height="4.5" rx="2.25" fill="url(#wingTrailGrad)" opacity="0.48" />
+        <Polygon points="415,192 415,268 -280,282 -280,178" fill="url(#wideThrusterGrad)" />
+        <Polygon points="415,212 415,248 -280,256 -280,204" fill="url(#mainThrusterGrad)" />
+        <Ellipse cx="392" cy="230" rx="48" ry="15" fill="url(#mainThrusterGrad)" opacity="0.95" />
+        <Rect x="-160" y="343" width="660" height="4.5" rx="2.25" fill="url(#wingTrailGrad)" opacity="0.48" />
+        <Rect x="-240" y="381" width="665" height="6" rx="3" fill="url(#wingTrailGrad)" opacity="0.58" />
       </G>
-      <Circle cx="670" cy="165" r="5" fill="#D8FF9C" />
-      <Circle cx="477" cy="165" r="8" fill="#F2FFD6" />
+      <G stroke="#78f51e" strokeWidth="2.1" strokeLinejoin="round" strokeLinecap="round">
+        <G>
+          <Polygon points="488,162 522,115 544,115 516,174" fill="#224a38" />
+          <Path d="M492 111 L546 109 C551 109 553 113 550 117 L544 121 L493 121 C489 121 488 113 492 111 Z" fill="url(#neonTopGrad)" />
+          <Ellipse cx="547" cy="115" rx="3.2" ry="5.5" fill="#13251f" />
+        </G>
+        <G>
+          <Polygon points="488,298 522,345 544,345 516,286" fill="#13261f" />
+          <Path d="M492 349 L546 351 C551 351 553 347 550 343 L544 339 L493 339 C489 339 488 347 492 349 Z" fill="url(#neonTopGrad)" />
+          <Ellipse cx="547" cy="345" rx="3.2" ry="5.5" fill="#13251f" />
+        </G>
+        <G>
+          <Ellipse cx="416" cy="230" rx="13" ry="32" fill="#78f51e" />
+          <Ellipse cx="415" cy="230" rx="8.5" ry="23" fill="#b8ff6b" stroke="none" />
+          <Path d="M416 198 L445 193 L445 267 L416 262 C423 245 423 215 416 198 Z" fill="#29593e" />
+          <Path d="M416 198 L445 193 L445 214 L420 217 C419 210 418 203 416 198 Z" fill="#5fd117" stroke="none" />
+          <Path d="M416 198 L445 193 L445 267 L416 262 C423 245 423 215 416 198 Z" fill="none" />
+          <Rect x="445" y="206" width="14" height="48" rx="2" fill="#234737" />
+        </G>
+        <G>
+          <Polygon points="443,196 416,80 464,80 536,184" fill="url(#neonTopGrad)" />
+          <Path d="M402 74 C402 69 415 65 442 65 L474 65 C479 65 481 71 478 78 L474 84 L405 84 C401 84 400 78 402 74 Z" fill="url(#neonTopGrad)" />
+          <Ellipse cx="475" cy="74.5" rx="4.2" ry="8.5" transform="rotate(-12 475 74.5)" fill="#142921" />
+          <Path d="M443 182 L566 182 C574 182 580 188 584 196 L586 204 L445 204 Z" fill="url(#neonTopGrad)" />
+          <Polygon points="566,182 584,196 575,204 558,192" fill="#4db812" />
+        </G>
+        <G>
+          <Polygon points="443,264 416,380 464,380 536,276" fill="url(#bottomWingGrad)" />
+          <Path d="M402 386 C402 391 415 395 442 395 L474 395 C479 395 481 389 478 382 L474 376 L405 376 C401 376 400 382 402 386 Z" fill="#162b23" />
+          <Path d="M405 376 L474 376 L477 381 L403 381 Z" fill="#6ce217" stroke="none" />
+          <Path d="M402 386 C402 391 415 395 442 395 L474 395 C479 395 481 389 478 382 L474 376 L405 376 C401 376 400 382 402 386 Z" fill="none" />
+          <Ellipse cx="475" cy="385.5" rx="4.2" ry="8.5" transform="rotate(12 475 385.5)" fill="#0e1a16" />
+          <Path d="M443 278 L566 278 C574 278 580 272 584 264 L586 256 L445 256 Z" fill="url(#darkHullGrad)" />
+          <Ellipse cx="580" cy="267" rx="5" ry="9" transform="rotate(22 580 267)" fill="#10201a" />
+        </G>
+        <Polygon points="748,203 736,182 758,186 774,207" fill="url(#neonTopGrad)" />
+        <Polygon points="748,257 736,278 758,274 774,253" fill="#152922" />
+        <G>
+          <Path d="M459 204 L744 204 C775 204 812 212 848 225 L848 228 L459 228 Z" fill="url(#neonTopGrad)" />
+          <Path d="M459 232 L848 232 L848 235 C812 248 775 256 744 256 L459 256 Z" fill="url(#darkHullGrad)" />
+          <Rect x="459" y="228" width="389" height="4.2" fill="#12221c" />
+          <Rect x="622" y="218" width="134" height="24" rx="6" fill="#13241e" />
+          <Path d="M760 213 L786 225 L786 235 L760 247 L769 230 Z" fill="#162b23" />
+          <Polygon points="795,213 848,225 848,228 790,228" fill="url(#neonTopGrad)" />
+          <Polygon points="795,247 848,235 848,232 790,232" fill="#152922" />
+        </G>
+      </G>
     </Svg>
   );
 }
