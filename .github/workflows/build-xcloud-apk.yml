@@ -62,7 +62,7 @@ jobs:
           workspaces: nano-rs
 
       - name: Install JavaScript dependencies
-        run: yarn install --immutable
+        run: yarn install
 
       - name: Build Xcloud APK
         working-directory: android
