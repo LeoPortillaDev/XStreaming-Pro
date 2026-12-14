@@ -17,12 +17,6 @@ const SPEED_LINES = Array.from({length: 22}, (_, i) => ({
   delay: (i * 97) % 900,
 }));
 
-type Props = {
-  estimatedWaitSeconds?: number | null;
-  queuePosition?: number | null;
-  status?: string;
-};
-
 function ShipIllustration() {
   return (
     <Svg width="100%" height="100%" viewBox="0 0 720 300" preserveAspectRatio="xMidYMid meet">
@@ -80,13 +74,6 @@ function SpeedLine({top, width, duration, delay}: {top:number;width:number;durat
   return <AnimatedView style={[styles.speedLine,{top:top+'%',width,opacity,transform:[{translateX:x}]}]} />;
 }
 
-function formatWait(seconds?: number | null) {
-  if (typeof seconds !== 'number' || !Number.isFinite(seconds) || seconds <= 0) return '—';
-  const mins = Math.floor(seconds / 60);
-  const secs = Math.floor(seconds % 60);
-  return mins > 0 ? String(mins).padStart(2,'0') + ':' + String(secs).padStart(2,'0') : '00:' + String(secs).padStart(2,'0');
-}
-
 function getStatusLabel(status?: string) {
   switch (status) {
     case 'WaitingForResources': return 'Na fila';
@@ -97,19 +84,7 @@ function getStatusLabel(status?: string) {
   }
 }
 
-function InfoItem({icon,value,label}: {icon:string;value:string;label:string}) {
-  return (
-    <View style={styles.infoItem}>
-      <Text style={styles.icon}>{icon}</Text>
-      <View style={styles.infoText}>
-        <Text numberOfLines={1} style={styles.value}>{value}</Text>
-        <Text numberOfLines={2} style={styles.label}>{label}</Text>
-      </View>
-    </View>
-  );
-}
-
-export default function AdLoadingOverlay({estimatedWaitSeconds,queuePosition,status}: Props) {
+export default function AdLoadingOverlay({status}: {status?: string}) {
   const {width,height} = useWindowDimensions();
   const shipMotion = React.useRef(new Animated.Value(0)).current;
   const pulse = React.useRef(new Animated.Value(0)).current;
@@ -134,8 +109,6 @@ export default function AdLoadingOverlay({estimatedWaitSeconds,queuePosition,sta
   const tx = shipMotion.interpolate({inputRange:[0,1],outputRange:[-2,3]});
   const glowOpacity = pulse.interpolate({inputRange:[0,1],outputRange:[0.4,0.95]});
   const glowScale = pulse.interpolate({inputRange:[0,1],outputRange:[0.94,1.05]});
-  const wait = formatWait(estimatedWaitSeconds);
-  const position = typeof queuePosition === 'number' && queuePosition > 0 ? String(queuePosition) : '—';
 
   return (
     <View style={styles.overlay} pointerEvents="none">
@@ -147,14 +120,10 @@ export default function AdLoadingOverlay({estimatedWaitSeconds,queuePosition,sta
         </AnimatedView>
       </View>
       <Text style={styles.heading}>CONECTANDO AO XBOX</Text>
-      <View style={[styles.infoRow,{width:stageWidth}]}>
-        <InfoItem icon="◷" value={wait} label="Tempo estimado"/>
-        <View style={styles.divider}/>
-        <InfoItem icon="♧" value={position} label="Posição na fila"/>
-        <View style={styles.divider}/>
-        <InfoItem icon="◉" value={getStatusLabel(status)} label="Status"/>
+      <View style={styles.statusWrap}>
+        <View style={styles.statusDot} />
+        <Text style={styles.statusText}>{getStatusLabel(status)}</Text>
       </View>
-      <Text style={styles.note}>Aguarde enquanto preparamos sua sessão</Text>
     </View>
   );
 }
@@ -167,12 +136,7 @@ const styles = StyleSheet.create({
   glow:{position:'absolute',left:'3%',right:'3%',top:'50%',height:8,borderRadius:20,backgroundColor:'#24FF77',shadowColor:'#24FF77',shadowOpacity:1,shadowRadius:28,elevation:12},
   ship:{width:'100%',height:'100%',alignItems:'center',justifyContent:'center',zIndex:2},
   heading:{color:'#70F000',fontSize:22,fontWeight:'800',letterSpacing:1.8,marginTop:0,marginBottom:22,textAlign:'center'},
-  infoRow:{flexDirection:'row',alignItems:'center',justifyContent:'space-around',minHeight:76,paddingHorizontal:8},
-  infoItem:{flex:1,flexDirection:'row',alignItems:'center',justifyContent:'center',paddingHorizontal:6},
-  icon:{fontSize:28,color:'#70F000',marginRight:10},
-  infoText:{alignItems:'flex-start',flexShrink:1},
-  value:{fontSize:20,fontWeight:'800',color:'#F4F7F2'},
-  label:{fontSize:12,color:'#AAB8AC',marginTop:3},
-  divider:{width:1,height:54,backgroundColor:'#55D92A',opacity:0.75},
-  note:{color:'#718074',fontSize:11,marginTop:15,letterSpacing:0.3},
+  statusWrap:{flexDirection:'row',alignItems:'center',justifyContent:'center',marginTop:24,paddingHorizontal:20},
+  statusDot:{width:9,height:9,borderRadius:5,backgroundColor:'#70F000',marginRight:10,shadowColor:'#70F000',shadowOpacity:0.9,shadowRadius:8,elevation:5},
+  statusText:{color:'#F4F7F2',fontSize:19,fontWeight:'700',letterSpacing:0.4},
 });
