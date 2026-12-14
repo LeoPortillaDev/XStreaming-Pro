@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: xcloud-android-${{ github.ref }}
@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   build-android:
-    name: Build Android APK
+    name: Build and publish Xcloud APK
     runs-on: ubuntu-latest
     timeout-minutes: 90
 
@@ -64,14 +64,52 @@ jobs:
       - name: Install JavaScript dependencies
         run: yarn install --no-immutable
 
+      - name: Set version for this build
+        id: version
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          const match = pkg.version.match(/^(\d+)\.(\d+)\./);
+          if (!match) throw new Error('Could not derive Xcloud version from package.json');
+          const version = `${match[1]}.${match[2]}.${process.env.BUILD_NUMBER}`;
+          pkg.version = version;
+          fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n');
+
+          const gradlePath = 'android/app/build.gradle';
+          let gradle = fs.readFileSync(gradlePath, 'utf8');
+          gradle = gradle.replace(/versionCode\s+\d+/, `versionCode ${process.env.BUILD_NUMBER}`);
+          gradle = gradle.replace(/versionName\s+"[^"]+"/, `versionName "${version}"`);
+          fs.writeFileSync(gradlePath, gradle);
+
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `version=${version}\n`);
+          console.log(`Building Xcloud ${version} (versionCode ${process.env.BUILD_NUMBER})`);
+          NODE
+
       - name: Build Xcloud APK
         working-directory: android
         run: ./gradlew --no-daemon --stacktrace -Dorg.gradle.jvmargs='-Xmx4096m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8' -Dorg.gradle.workers.max=2 assembleProdDebug
 
-      - name: Upload Xcloud APK
+      - name: Upload Xcloud APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Xcloud-Android-APK
           path: android/app/build/outputs/apk/prod/debug/*.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.version }}
+          name: Xcloud v${{ steps.version.outputs.version }}
+          body: |
+            Automated Xcloud build from commit ${{ github.sha }}.
+
+            This release contains the customized Xcloud Android APK.
+          draft: false
+          prerelease: false
+          files: android/app/build/outputs/apk/prod/debug/*.apk
+          fail_on_unmatched_files: true
