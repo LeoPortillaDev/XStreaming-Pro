@@ -901,6 +901,15 @@ export function NativeStreamScreenBase({
         return true;
       }
 
+      // Forward Xbox system UI events to the WebView renderer so both
+      // rendering engines can present the same ad loading screen.
+      if (route.params?.renderMode === 'webview') {
+        DeviceEventEmitter.emit('xstreamingSystemUiMessage', {
+          target: event.target,
+          payload: event.payload || {},
+        });
+      }
+
       if (event.target === SYSTEM_UI_TARGET_SHOW_MESSAGE_DIALOG) {
         const payload = event.payload || {};
         const title = payload.TitleText || '';
