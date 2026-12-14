@@ -744,15 +744,13 @@ export function NativeStreamScreenBase({
       Orientation.addDeviceOrientationListener(handleDeviceOrientationChange);
     }
 
-    orientationLockTimer.current = setTimeout(() => {
-      if (portraitMode) {
-        Orientation.lockToPortrait();
-      } else {
-        Orientation.lockToLandscape();
-      }
+    if (portraitMode) {
+      Orientation.lockToPortrait();
+    } else {
+      Orientation.lockToLandscape();
+    }
 
-      orientationLayoutTimer.current = setTimeout(() => { }, 100);
-    }, 500);
+    orientationLayoutTimer.current = setTimeout(() => { }, 100);
 
     return () => {
       isActive = false;
