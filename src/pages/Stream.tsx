@@ -2576,7 +2576,7 @@ function StreamScreen({ navigation, route }: any) {
         </View>
       )}
 
-      {loading && !isInPictureInPicture && (
+      {loading && !showAdLoading && !isInPictureInPicture && (
         <Spinner
           loading={true}
           text={loadingText}
