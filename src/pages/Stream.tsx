@@ -1231,6 +1231,84 @@ function StreamScreen({ navigation, route }: any) {
       webviewRef.current.postMessage(JSON.stringify({ type, value }));
   };
 
+  // The WebView renderer does not own the Xbox WebRTC message channel.
+  // Listen to the same native system-UI notifications used by NativeStream.
+  const webviewAdTimerRef = React.useRef<any>(null);
+  const webviewAdContextRef = React.useRef(false);
+  const [showAdLoading, setShowAdLoading] = React.useState(false);
+
+  const endWebviewAdPresentation = React.useCallback(() => {
+    if (webviewAdTimerRef.current) {
+      clearTimeout(webviewAdTimerRef.current);
+      webviewAdTimerRef.current = null;
+    }
+    webviewAdContextRef.current = false;
+    isAdPlayingRef.current = false;
+    setIsAdPlaying(false);
+    setShowAdLoading(false);
+    startSessionPlaytimeTracking();
+  }, [startSessionPlaytimeTracking]);
+
+  React.useEffect(() => {
+    const emitter = new NativeEventEmitter();
+    const subscription = emitter.addListener('xstreamingSystemUiMessage', event => {
+      if (!event || !event.target) {
+        return;
+      }
+
+      const payload = event.payload || {};
+      if (event.target === '/streaming/systemUi/messages/ShowGameTimeNotification') {
+        const isTimerActive = Boolean(payload.IsTimerActive ?? payload.isTimerActive);
+        if (isTimerActive) {
+          endWebviewAdPresentation();
+        } else {
+          isAdPlayingRef.current = true;
+          setIsAdPlaying(true);
+          setShowAdLoading(true);
+          if (webviewAdTimerRef.current) {
+            clearTimeout(webviewAdTimerRef.current);
+          }
+          webviewAdTimerRef.current = setTimeout(() => {
+            if (!webviewAdContextRef.current) {
+              endWebviewAdPresentation();
+            }
+          }, 180 * 1000);
+        }
+        return;
+      }
+
+      if (event.target === '/streaming/systemUi/messages/ShowAdditionalContextForGame') {
+        const additionalProps = payload.AdditionalProperties ?? payload.additionalProperties;
+        const hasAdditionalProps =
+          additionalProps !== null &&
+          additionalProps !== undefined &&
+          typeof additionalProps === 'object' &&
+          Object.keys(additionalProps).length > 0;
+
+        if (hasAdditionalProps) {
+          webviewAdContextRef.current = true;
+          isAdPlayingRef.current = true;
+          setIsAdPlaying(true);
+          setShowAdLoading(true);
+          if (webviewAdTimerRef.current) {
+            clearTimeout(webviewAdTimerRef.current);
+          }
+          webviewAdTimerRef.current = setTimeout(endWebviewAdPresentation, 180 * 1000);
+        } else if (webviewAdContextRef.current) {
+          endWebviewAdPresentation();
+        }
+      }
+    });
+
+    return () => {
+      subscription.remove();
+      if (webviewAdTimerRef.current) {
+        clearTimeout(webviewAdTimerRef.current);
+        webviewAdTimerRef.current = null;
+      }
+    };
+  }, [endWebviewAdPresentation]);
+
   const handleWebviewMessage = event => {
     const data = JSON.parse(event.nativeEvent.data);
     const { type, message } = data;
