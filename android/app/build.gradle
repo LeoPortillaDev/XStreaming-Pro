@@ -78,7 +78,7 @@ android {
 
     compileSdkVersion rootProject.ext.compileSdkVersion
 
-    namespace "com.xstreaming"
+    namespace "com.xstreamingplus"
     sourceSets {
         main {
             jniLibs.srcDirs += ["$buildDir/generated/sdlJniLibs", "$buildDir/generated/nanoJniLibs"]
@@ -104,11 +104,11 @@ android {
     productFlavors {
         dev {
             dimension "environment"
-            applicationId "com.dev.xstreaming"
+            applicationId "com.dev.xstreamingplus"
         }
         prod {
             dimension "environment"
-            applicationId "com.xstreaming"
+            applicationId "com.xstreamingplus"
         }
     }
     signingConfigs {

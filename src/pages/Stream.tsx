@@ -1146,6 +1146,10 @@ function StreamScreen({ navigation, route }: any) {
 
   const uri = 'file:///android_asset/stream/index.html';
 
+  React.useEffect(() => {
+    postData2Webview('xstreamingAdPresentation', { active: showAdLoading });
+  }, [showAdLoading]);
+
   const handlePowerOff = async () => {
     const webApi = new WebApi(webToken);
     const powerOffRes = await webApi.powerOff(route.params?.sessionId);
@@ -1230,6 +1234,114 @@ function StreamScreen({ navigation, route }: any) {
       // @ts-ignore
       webviewRef.current.postMessage(JSON.stringify({ type, value }));
   };
+
+  // The WebView renderer does not own the Xbox WebRTC message channel.
+  // Listen to the same native system-UI notifications used by NativeStream.
+  const webviewAdTimerRef = React.useRef<any>(null);
+  const webviewAdStartTimeRef = React.useRef(0);
+  const webviewAdLimitKnownRef = React.useRef(false);
+  const webviewAdContextRef = React.useRef(false);
+  const [showAdLoading, setShowAdLoading] = React.useState(false);
+
+  const endWebviewAdPresentation = React.useCallback(() => {
+    if (webviewAdTimerRef.current) {
+      clearTimeout(webviewAdTimerRef.current);
+      webviewAdTimerRef.current = null;
+    }
+    webviewAdContextRef.current = false;
+    isAdPlayingRef.current = false;
+    setIsAdPlaying(false);
+    setShowAdLoading(false);
+    webviewAdStartTimeRef.current = 0;
+    webviewAdLimitKnownRef.current = false;
+    if (adSafetyTimerRef.current) {
+      clearTimeout(adSafetyTimerRef.current);
+      adSafetyTimerRef.current = null;
+    }
+    if (!sessionStartTimeRef.current) {
+      sessionStartTimeRef.current = Date.now();
+      saveActiveStreamStartTime(
+        route.params?.streamType,
+        route.params?.sessionId,
+        sessionStartTimeRef.current,
+        sessionLimitSecondsRef.current,
+      );
+    }
+    if (route.params?.streamType === 'cloud' && !lastCloudMeterCommitRef.current) {
+      lastCloudMeterCommitRef.current = Date.now();
+    }
+  }, [
+    route.params?.sessionId,
+    route.params?.streamType,
+  ]);
+
+  React.useEffect(() => {
+    const emitter = new NativeEventEmitter();
+    const subscription = emitter.addListener('xstreamingSystemUiMessage', event => {
+      if (!event || !event.target) {
+        return;
+      }
+
+      const payload = event.payload || {};
+      if (event.target === '/streaming/systemUi/messages/ShowGameTimeNotification') {
+        const isTimerActive = Boolean(payload.IsTimerActive ?? payload.isTimerActive);
+        if (isTimerActive) {
+          endWebviewAdPresentation();
+        } else {
+          isAdPlayingRef.current = true;
+          setIsAdPlaying(true);
+          setShowAdLoading(true);
+          if (!webviewAdStartTimeRef.current) {
+            webviewAdStartTimeRef.current = Date.now();
+          }
+          webviewAdLimitKnownRef.current = true;
+          sessionStartTimeRef.current = 0;
+          lastCloudMeterCommitRef.current = 0;
+          if (webviewAdTimerRef.current) {
+            clearTimeout(webviewAdTimerRef.current);
+          }
+          webviewAdTimerRef.current = setTimeout(() => {
+            if (!webviewAdContextRef.current) {
+              endWebviewAdPresentation();
+            }
+          }, 180 * 1000);
+        }
+        return;
+      }
+
+      if (event.target === '/streaming/systemUi/messages/ShowAdditionalContextForGame') {
+        const additionalProps = payload.AdditionalProperties ?? payload.additionalProperties;
+        const hasAdditionalProps =
+          additionalProps !== null &&
+          additionalProps !== undefined &&
+          typeof additionalProps === 'object' &&
+          Object.keys(additionalProps).length > 0;
+
+        if (hasAdditionalProps) {
+          webviewAdContextRef.current = true;
+          isAdPlayingRef.current = true;
+          setIsAdPlaying(true);
+          setShowAdLoading(true);
+          sessionStartTimeRef.current = 0;
+          lastCloudMeterCommitRef.current = 0;
+          if (webviewAdTimerRef.current) {
+            clearTimeout(webviewAdTimerRef.current);
+          }
+          webviewAdTimerRef.current = setTimeout(endWebviewAdPresentation, 180 * 1000);
+        } else if (webviewAdContextRef.current) {
+          endWebviewAdPresentation();
+        }
+      }
+    });
+
+    return () => {
+      subscription.remove();
+      if (webviewAdTimerRef.current) {
+        clearTimeout(webviewAdTimerRef.current);
+        webviewAdTimerRef.current = null;
+      }
+    };
+  }, [endWebviewAdPresentation]);
 
   const handleWebviewMessage = event => {
     const data = JSON.parse(event.nativeEvent.data);
@@ -2475,6 +2587,19 @@ function StreamScreen({ navigation, route }: any) {
         />
       )}
 
+      {showAdLoading && !isInPictureInPicture && (
+        <View style={styles.adLoadingOverlay} pointerEvents="none">
+          <View style={styles.adLoadingCard}>
+            <View style={styles.adLoadingSpinner} />
+            <Text style={styles.adLoadingTitle}>Preparando seu jogo</Text>
+            <Text style={styles.adLoadingSubtitle}>
+              Sua transmissão será retomada automaticamente.
+            </Text>
+            <Text style={styles.adLoadingBrand}>XSTREAMING PLUS</Text>
+          </View>
+        </View>
+      )}
+
       <View style={{ flex: 1 }} renderToHardwareTextureAndroid={true}>
         <WebView
           ref={instance => {
@@ -2522,6 +2647,55 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingTop: 10,
+  },
+  adLoadingOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: 80,
+    elevation: 80,
+    backgroundColor: '#07090D',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 28,
+  },
+  adLoadingCard: {
+    width: '100%',
+    maxWidth: 520,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 36,
+    paddingHorizontal: 28,
+    borderRadius: 18,
+    backgroundColor: '#10151D',
+    borderWidth: 1,
+    borderColor: '#263342',
+  },
+  adLoadingSpinner: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    borderWidth: 4,
+    borderColor: '#273747',
+    borderTopColor: '#16A34A',
+    marginBottom: 24,
+  },
+  adLoadingTitle: {
+    color: '#FFFFFF',
+    fontSize: 23,
+    fontWeight: '700',
+    textAlign: 'center',
+  },
+  adLoadingSubtitle: {
+    color: '#AAB5C2',
+    fontSize: 14,
+    marginTop: 10,
+    textAlign: 'center',
+  },
+  adLoadingBrand: {
+    color: '#38BDF8',
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 2,
+    marginTop: 28,
   },
   quickMenu: {
     position: 'absolute',

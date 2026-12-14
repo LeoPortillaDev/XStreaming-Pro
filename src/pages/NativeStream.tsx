@@ -901,6 +901,13 @@ export function NativeStreamScreenBase({
         return true;
       }
 
+      // Forward Xbox system UI events to the WebView renderer so both
+      // rendering engines can present the same ad loading screen.
+      DeviceEventEmitter.emit('xstreamingSystemUiMessage', {
+        target: event.target,
+        payload: event.payload || {},
+      });
+
       if (event.target === SYSTEM_UI_TARGET_SHOW_MESSAGE_DIALOG) {
         const payload = event.payload || {};
         const title = payload.TitleText || '';
@@ -1290,15 +1297,22 @@ export function NativeStreamScreenBase({
   );
 
   const applyRemoteAudioGain = React.useCallback((gain?: number) => {
-    const nextGain =
+    const userGain =
       typeof gain === 'number' && Number.isFinite(gain)
         ? Math.max(0, Math.min(10, gain))
         : audioGainRef.current;
+    const effectiveGain = isAdPlayingRef.current ? 0 : userGain;
     const audioTracks = remoteStream.current?.getAudioTracks?.() ?? [];
     audioTracks.forEach((track: any) => {
-      track?._setVolume?.(nextGain);
+      track?._setVolume?.(effectiveGain);
     });
   }, []);
+
+  React.useEffect(() => {
+    // Keep the user's selected volume intact. Only apply a temporary zero gain
+    // while the Xbox server reports an ad; restore the selected gain on return.
+    applyRemoteAudioGain(audioGainRef.current);
+  }, [isAdPlaying, applyRemoteAudioGain, remote]);
 
   const handleAudioGainChange = React.useCallback(
     (value: number) => {
@@ -2161,7 +2175,13 @@ export function NativeStreamScreenBase({
         }
         remoteStream.current.addTrack(track, remoteStream.current);
         if (track?.kind === 'audio') {
-          track?._setVolume?.(audioGainRef.current);
+          // Match the current server-confirmed ad state for tracks added later.
+          const effectiveGain = isAdPlayingRef.current ? 0 : audioGainRef.current;
+          track?._setVolume?.(effectiveGain);
+        }
+        if (track?.kind === 'video' && adContextActiveRef.current) {
+          // An ad context can arrive before the video track is attached.
+          setIsAdPlaying(true);
         }
       });
 
@@ -2223,8 +2243,12 @@ export function NativeStreamScreenBase({
               !serverTimeLimitKnownRef.current &&
               !adContextActiveRef.current
             ) {
+              // Do not show the visual ad screen based on account tier alone.
+              // Wait for an explicit server ad signal; missing signals must not
+              // cover gameplay or mute its audio.
               if (adSafetyTimerRef.current) {
                 clearTimeout(adSafetyTimerRef.current);
+                adSafetyTimerRef.current = null;
               }
               adSafetyTimerRef.current = setTimeout(() => {
                 if (
@@ -2233,8 +2257,10 @@ export function NativeStreamScreenBase({
                   !adContextActiveRef.current
                 ) {
                   log.info(
-                    'No ad/timer signal received within 20s. Starting playtime tracking fallback.',
+                    'No ad/timer signal received within 20s. Resetting ad presentation fallback.',
                   );
+                  isAdPlayingRef.current = false;
+                  setIsAdPlaying(false);
                   startSessionPlaytimeTracking();
                 }
               }, 20 * 1000);
@@ -4261,6 +4287,19 @@ export function NativeStreamScreenBase({
 
       {renderStreamPlayer(styles.playerContainer, styles.player)}
 
+      {isAdPlaying && !isInPictureInPicture && (
+        <View style={styles.adLoadingOverlay} pointerEvents="none">
+          <View style={styles.adLoadingCard}>
+            <View style={styles.adLoadingSpinner} />
+            <Text style={styles.adLoadingTitle}>Preparando seu jogo</Text>
+            <Text style={styles.adLoadingSubtitle}>
+              Sua transmissão será retomada automaticamente.
+            </Text>
+            <Text style={styles.adLoadingBrand}>XSTREAMING PLUS</Text>
+          </View>
+        </View>
+      )}
+
       {renderPerformancePanel()}
 
       {renderVirtualGamepad()}
@@ -4310,6 +4349,55 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: 'black',
+  },
+  adLoadingOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: 80,
+    elevation: 80,
+    backgroundColor: '#07090D',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 28,
+  },
+  adLoadingCard: {
+    width: '100%',
+    maxWidth: 520,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 36,
+    paddingHorizontal: 28,
+    borderRadius: 18,
+    backgroundColor: '#10151D',
+    borderWidth: 1,
+    borderColor: '#263342',
+  },
+  adLoadingSpinner: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    borderWidth: 4,
+    borderColor: '#273747',
+    borderTopColor: '#16A34A',
+    marginBottom: 24,
+  },
+  adLoadingTitle: {
+    color: '#FFFFFF',
+    fontSize: 23,
+    fontWeight: '700',
+    textAlign: 'center',
+  },
+  adLoadingSubtitle: {
+    color: '#AAB5C2',
+    fontSize: 14,
+    marginTop: 10,
+    textAlign: 'center',
+  },
+  adLoadingBrand: {
+    color: '#38BDF8',
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 2,
+    marginTop: 28,
   },
   loadingPosterContainer: {
     ...StyleSheet.absoluteFillObject,
