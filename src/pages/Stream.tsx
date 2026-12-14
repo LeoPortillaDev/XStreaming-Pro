@@ -145,6 +145,7 @@ function StreamScreen({ navigation, route }: any) {
   const [connectState, setConnectState] = React.useState('');
   const [loading, setLoading] = React.useState(false);
   const [loadingText, setLoadingText] = React.useState('');
+  const [queueProgress, setQueueProgress] = React.useState<any>({ state: 'Connecting' });
   const [performance, setPerformance] = React.useState<any>({});
   const [showPerformance, setShowPerformance] = React.useState(false);
   const [needPoweroff, setNeedPoweroff] = React.useState(false);
@@ -1351,6 +1352,11 @@ function StreamScreen({ navigation, route }: any) {
       setLoadingText(t('Connecting...'));
 
       const handleQueueProgress = (info: any) => {
+        setQueueProgress({
+          state: info.state || 'Connecting',
+          estimatedWaitSeconds: typeof info.estimatedWaitInSeconds === 'number' ? info.estimatedWaitInSeconds : null,
+          position: typeof info.position === 'number' ? info.position : null,
+        });
         if (info.state === 'WaitingForResources') {
           if (
             typeof info.estimatedWaitInSeconds === 'number' &&
@@ -2569,20 +2575,16 @@ function StreamScreen({ navigation, route }: any) {
         </View>
       )}
 
-      {loading && !showAdLoading && !isInPictureInPicture && (
-        <Spinner
-          loading={true}
-          text={loadingText}
-          cancelable={true}
-          closeCb={() => {
-            setLoading(false);
-            requestExit();
-          }}
+      {loading && !isInPictureInPicture && (
+        <AdLoadingOverlay
+          estimatedWaitSeconds={queueProgress.estimatedWaitSeconds}
+          queuePosition={queueProgress.position}
+          status={queueProgress.state}
         />
       )}
 
-      {showAdLoading && !isInPictureInPicture && (
-        <AdLoadingOverlay />
+      {showAdLoading && !loading && !isInPictureInPicture && (
+        <AdLoadingOverlay status="Ad in progress" />
       )}
 
       <View style={{ flex: 1 }} renderToHardwareTextureAndroid={true}>
