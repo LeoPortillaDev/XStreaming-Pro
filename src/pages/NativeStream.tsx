@@ -2232,8 +2232,12 @@ export function NativeStreamScreenBase({
               !serverTimeLimitKnownRef.current &&
               !adContextActiveRef.current
             ) {
+              // Do not show the visual ad screen based on account tier alone.
+              // Wait for an explicit server ad signal; missing signals must not
+              // cover gameplay or mute its audio.
               if (adSafetyTimerRef.current) {
                 clearTimeout(adSafetyTimerRef.current);
+                adSafetyTimerRef.current = null;
               }
               adSafetyTimerRef.current = setTimeout(() => {
                 if (
@@ -2242,8 +2246,10 @@ export function NativeStreamScreenBase({
                   !adContextActiveRef.current
                 ) {
                   log.info(
-                    'No ad/timer signal received within 20s. Starting playtime tracking fallback.',
+                    'No ad/timer signal received within 20s. Resetting ad presentation fallback.',
                   );
+                  isAdPlayingRef.current = false;
+                  setIsAdPlaying(false);
                   startSessionPlaytimeTracking();
                 }
               }, 20 * 1000);
