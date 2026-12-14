@@ -1,9 +1,9 @@
 import {Dimensions} from 'react-native';
 import Orientation from 'react-native-orientation-locker';
 
-/** Let Android decide rotation and show its rotation suggestion when applicable. */
+/** Keep Xcloud in landscape; unlocking here lets the activity fall back to portrait after startup. */
 export const enableSystemRotationSuggestions = () => {
-  Orientation.unlockAllOrientations();
+  Orientation.lockToLandscape();
 };
 
 export type ScreenOrientation =
