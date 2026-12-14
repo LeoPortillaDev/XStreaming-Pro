@@ -139,7 +139,10 @@ export default function AdLoadingOverlay() {
   }, [shipMotion, trailPulse]);
 
   const landscape = width > height;
-  const stageHeight = Math.min(height * (landscape ? 0.42 : 0.25), 220);
+  if (!landscape) {
+    return null;
+  }
+  const stageHeight = Math.min(height * 0.42, 220);
   const stageWidth = Math.min(width - 28, 760);
   const shipWidth = Math.min(stageWidth * 0.88, 420);
   const shipTranslateY = shipMotion.interpolate({
