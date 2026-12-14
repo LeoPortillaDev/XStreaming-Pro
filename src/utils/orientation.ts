@@ -1,9 +1,9 @@
 import {Dimensions} from 'react-native';
 import Orientation from 'react-native-orientation-locker';
 
-/** Keep Xcloud in landscape; unlocking here lets the activity fall back to portrait after startup. */
+/** Keep the app free to use portrait; game screens request landscape when streaming starts. */
 export const enableSystemRotationSuggestions = () => {
-  Orientation.lockToLandscape();
+  Orientation.unlockAllOrientations();
 };
 
 export type ScreenOrientation =
