@@ -49,13 +49,6 @@ function ShipIllustration() {
           <Stop offset="70%" stopColor="#7CFF70" stopOpacity="0.65" />
           <Stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.95" />
         </LinearGradient>
-        <Filter id="softGlow" x="-20%" y="-40%" width="140%" height="180%">
-          <FeGaussianBlur stdDeviation="4" result="blur" />
-          <FeMerge>
-            <FeMergeNode in="blur" />
-            <FeMergeNode in="SourceGraphic" />
-          </FeMerge>
-        </Filter>
       </Defs>
       <G>
         <Polygon points="10,49 258,34 258,66 10,51" fill="url(#greenTrail)" />
