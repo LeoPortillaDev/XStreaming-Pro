@@ -7,9 +7,10 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
-import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, Polygon, Rect, Stop } from 'react-native-svg';
+import Svg, { Defs, Ellipse, G, LinearGradient, Path, Polygon, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 const AnimatedView = Animated.View;
+const AnimatedText = Animated.createAnimatedComponent(Text);
 const SPEED_LINES = Array.from({length: 22}, (_, i) => ({
   top: 6 + ((i * 29) % 88),
   width: 40 + ((i * 31) % 125),
@@ -127,20 +128,11 @@ function SpeedLine({top, width, duration, delay}: {top:number;width:number;durat
   return <AnimatedView style={[styles.speedLine,{top:top+'%',width,opacity,transform:[{translateX:x}]}]} />;
 }
 
-function getStatusLabel(status?: string) {
-  switch (status) {
-    case 'WaitingForResources': return 'Na fila';
-    case 'Provisioning': return 'Preparando servidor';
-    case 'ReadyToConnect': return 'Quase pronto';
-    case 'Ad in progress': return 'Anúncio em andamento';
-    default: return 'Conectando';
-  }
-}
-
 export default function AdLoadingOverlay({status}: {status?: string}) {
   const {width,height} = useWindowDimensions();
   const shipMotion = React.useRef(new Animated.Value(0)).current;
   const pulse = React.useRef(new Animated.Value(0)).current;
+  const dots = React.useRef(new Animated.Value(0)).current;
 
   React.useEffect(() => {
     const ship = Animated.loop(Animated.sequence([
@@ -151,20 +143,29 @@ export default function AdLoadingOverlay({status}: {status?: string}) {
       Animated.timing(pulse,{toValue:1,duration:750,easing:Easing.inOut(Easing.ease),useNativeDriver:true}),
       Animated.timing(pulse,{toValue:0,duration:750,easing:Easing.inOut(Easing.ease),useNativeDriver:true}),
     ]));
-    ship.start(); glow.start();
-    return () => {ship.stop();glow.stop();};
-  },[shipMotion,pulse]);
+    const dotLoop = Animated.loop(Animated.timing(dots,{toValue:1,duration:1500,easing:Easing.linear,useNativeDriver:true}));
+    ship.start(); glow.start(); dotLoop.start();
+    return () => {ship.stop();glow.stop();dotLoop.stop();};
+  },[shipMotion,pulse,dots]);
 
-  if(width <= height) return null;
-  const stageWidth = Math.min(width - 24, 1120);
-  const stageHeight = Math.min(height * 0.66, 470);
+  const stageWidth = Math.min(width * 0.88, 860);
+  const stageHeight = stageWidth * 460 / 1100;
   const ty = shipMotion.interpolate({inputRange:[0,1],outputRange:[-4,4]});
   const tx = shipMotion.interpolate({inputRange:[0,1],outputRange:[-2,3]});
   const glowOpacity = pulse.interpolate({inputRange:[0,1],outputRange:[0.4,0.95]});
   const glowScale = pulse.interpolate({inputRange:[0,1],outputRange:[0.94,1.05]});
+  const dot1 = dots.interpolate({inputRange:[0,0.2,0.5,0.8,1],outputRange:[0.2,0.2,1,0.2,0.2]});
+  const dot2 = dots.interpolate({inputRange:[0,0.2,0.5,0.8,1],outputRange:[0.2,1,0.2,0.2,0.2]});
+  const dot3 = dots.interpolate({inputRange:[0,0.2,0.5,0.8,1],outputRange:[1,0.2,0.2,0.2,1]});
 
   return (
     <View style={styles.overlay} pointerEvents="none">
+      <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" viewBox={`0 0 ${width} ${height}`}>
+        <Defs><RadialGradient id="xcloudBg" cx="46%" cy="45%" rx="75%" ry="85%">
+          <Stop offset="0%" stopColor="#192b24"/><Stop offset="44%" stopColor="#111916"/><Stop offset="100%" stopColor="#0b100e"/>
+        </RadialGradient></Defs>
+        <Rect x="0" y="0" width={width} height={height} fill="url(#xcloudBg)" />
+      </Svg>
       <View style={[styles.stage,{width:stageWidth,height:stageHeight}]}>
         <View style={styles.lines}>{SPEED_LINES.map((line,i)=><SpeedLine key={i} {...line}/>)}</View>
         <AnimatedView style={[styles.glow,{opacity:glowOpacity,transform:[{scaleX:glowScale}]}]}/>
@@ -174,22 +175,23 @@ export default function AdLoadingOverlay({status}: {status?: string}) {
       </View>
       <Text style={styles.heading}>Aguarde</Text>
       <View style={styles.statusWrap}>
-        <View style={styles.statusDot} />
-        <Text style={styles.statusText}>{getStatusLabel(status)}...</Text>
+        <Text style={styles.statusText}>Conectando</Text>
+        <AnimatedText style={[styles.statusText,{opacity:dot1}]}>.</AnimatedText>
+        <AnimatedText style={[styles.statusText,{opacity:dot2}]}>.</AnimatedText>
+        <AnimatedText style={[styles.statusText,{opacity:dot3}]}>.</AnimatedText>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  overlay:{...StyleSheet.absoluteFillObject,zIndex:999,elevation:999,backgroundColor:'#0e1412',alignItems:'center',justifyContent:'center',overflow:'hidden',paddingHorizontal:12},
-  stage:{position:'relative',alignItems:'center',justifyContent:'center',overflow:'hidden'},
+  overlay:{...StyleSheet.absoluteFillObject,zIndex:999,elevation:999,backgroundColor:'#0e1412',alignItems:'center',justifyContent:'center',overflow:'hidden',paddingHorizontal:6},
+  stage:{position:'relative',alignItems:'center',justifyContent:'center',overflow:'visible',marginBottom:4},
   lines:{...StyleSheet.absoluteFillObject,overflow:'hidden'},
   speedLine:{position:'absolute',left:0,height:2,borderRadius:999,backgroundColor:'#2BEA82'},
   glow:{position:'absolute',left:'3%',right:'3%',top:'50%',height:8,borderRadius:20,backgroundColor:'#24FF77',shadowColor:'#24FF77',shadowOpacity:1,shadowRadius:28,elevation:12},
   ship:{width:'100%',height:'100%',alignItems:'center',justifyContent:'center',zIndex:2},
-  heading:{color:'#FFFFFF',fontSize:30,fontWeight:'700',letterSpacing:0,marginTop:0,marginBottom:4,textAlign:'center'},
+  heading:{color:'#FFFFFF',fontSize:30,fontWeight:'700',letterSpacing:0,marginTop:0,marginBottom:0,textAlign:'center'},
   statusWrap:{flexDirection:'row',alignItems:'center',justifyContent:'center',marginTop:8,paddingHorizontal:20},
-  statusDot:{width:9,height:9,borderRadius:5,backgroundColor:'#70F000',marginRight:10,shadowColor:'#70F000',shadowOpacity:0.9,shadowRadius:8,elevation:5},
   statusText:{color:'#A8B8B2',fontSize:20,fontWeight:'400',letterSpacing:0.4},
 });
