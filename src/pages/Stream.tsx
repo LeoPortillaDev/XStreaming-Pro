@@ -1238,6 +1238,8 @@ function StreamScreen({ navigation, route }: any) {
   // The WebView renderer does not own the Xbox WebRTC message channel.
   // Listen to the same native system-UI notifications used by NativeStream.
   const webviewAdTimerRef = React.useRef<any>(null);
+  const webviewAdStartTimeRef = React.useRef(0);
+  const webviewAdLimitKnownRef = React.useRef(false);
   const webviewAdContextRef = React.useRef(false);
   const [showAdLoading, setShowAdLoading] = React.useState(false);
 
@@ -1250,6 +1252,8 @@ function StreamScreen({ navigation, route }: any) {
     isAdPlayingRef.current = false;
     setIsAdPlaying(false);
     setShowAdLoading(false);
+    webviewAdStartTimeRef.current = 0;
+    webviewAdLimitKnownRef.current = false;
     if (adSafetyTimerRef.current) {
       clearTimeout(adSafetyTimerRef.current);
       adSafetyTimerRef.current = null;
@@ -1287,6 +1291,10 @@ function StreamScreen({ navigation, route }: any) {
           isAdPlayingRef.current = true;
           setIsAdPlaying(true);
           setShowAdLoading(true);
+          if (!webviewAdStartTimeRef.current) {
+            webviewAdStartTimeRef.current = Date.now();
+          }
+          webviewAdLimitKnownRef.current = true;
           sessionStartTimeRef.current = 0;
           lastCloudMeterCommitRef.current = 0;
           if (webviewAdTimerRef.current) {
