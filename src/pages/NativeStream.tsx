@@ -4191,7 +4191,7 @@ export function NativeStreamScreenBase({
           </View>
         )}
 
-        {loading && (
+        {loading && !isAdPlaying && (
           <Spinner
             loading={true}
             text={loadingText}
@@ -4273,7 +4273,7 @@ export function NativeStreamScreenBase({
         </View>
       )}
 
-      {loading && !isInPictureInPicture && (
+      {loading && !isAdPlaying && !isInPictureInPicture && (
         <Spinner
           loading={true}
           text={loadingText}
